@@ -1,0 +1,56 @@
+{
+  "name": "pi-skill-dollar",
+  "version": "0.1.0",
+  "description": "Dollar-sign autocomplete shortcut for pi Agent Skills",
+  "type": "module",
+  "exports": {
+    ".": "./dist/extension.js",
+    "./extension": "./dist/extension.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "pi": {
+    "extensions": [
+      "./dist/extension.js"
+    ]
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "pi-package",
+    "pi",
+    "skills",
+    "autocomplete",
+    "extension"
+  ],
+  "author": "Leonard Lin <lhl@randomfoo.net>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lhl/pi-skill-dollar.git"
+  },
+  "bugs": {
+    "url": "https://github.com/lhl/pi-skill-dollar/issues"
+  },
+  "homepage": "https://github.com/lhl/pi-skill-dollar#readme",
+  "engines": {
+    "node": ">=20.6.0"
+  },
+  "peerDependencies": {
+    "@mariozechner/pi-coding-agent": "*",
+    "@mariozechner/pi-tui": "*"
+  },
+  "devDependencies": {
+    "@mariozechner/pi-coding-agent": "^0.73.0",
+    "@mariozechner/pi-tui": "^0.73.0",
+    "@types/node": "^24.3.0",
+    "typescript": "^5.7.3"
+  }
+}
