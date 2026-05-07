@@ -1,9 +1,9 @@
 /**
  * pi-skill-dollar - `$` autocomplete shortcut for pi Agent Skills.
  */
-import { type ExtensionAPI, type SlashCommandInfo } from "@mariozechner/pi-coding-agent";
-import { Editor, fuzzyFilter } from "@mariozechner/pi-tui";
-import type { AutocompleteItem, AutocompleteProvider, AutocompleteSuggestions } from "@mariozechner/pi-tui";
+import { type ExtensionAPI, type SlashCommandInfo } from "@earendil-works/pi-coding-agent";
+import { Editor, fuzzyFilter } from "@earendil-works/pi-tui";
+import type { AutocompleteItem, AutocompleteProvider, AutocompleteSuggestions } from "@earendil-works/pi-tui";
 
 const DIRECT_DOLLAR_SKILL_RE = /^\$([a-z0-9][a-z0-9-]{0,63})(?:\s+(.*))?\s*$/;
 const PATCH_VERSION_SYMBOL = Symbol.for("pi-skill-dollar.editor-patch-version");
