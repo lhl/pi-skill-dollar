@@ -1,8 +1,8 @@
 /**
  * pi-skill-dollar - `$` autocomplete shortcut for pi Agent Skills.
  */
-import { type ExtensionAPI } from "@mariozechner/pi-coding-agent";
-import type { AutocompleteItem } from "@mariozechner/pi-tui";
+import { type ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import type { AutocompleteItem } from "@earendil-works/pi-tui";
 export type DollarToken = {
     query: string;
     typedPrefix: string;

@@ -20,7 +20,7 @@ Pi extension package that adds `$` autocomplete for Agent Skills. The extension 
 | Path | Purpose |
 |---|---|
 | `package.json` | Pi package manifest, npm metadata, scripts, peer deps |
-| `src/extension.ts` | Extension implementation: autocomplete provider, editor patch, input fallback |
+| `src/extension.ts` | Extension implementation: autocomplete provider and input fallback |
 | `test/extension.test.mjs` | Node tests for token extraction and completion helpers |
 | `dist/` | Built package consumed by direct pi GitHub installs |
 | `README.md` | User-facing install, usage, and behavior docs |
@@ -33,18 +33,13 @@ Pi extension package that adds `$` autocomplete for Agent Skills. The extension 
 
 The extension registers `ctx.ui.addAutocompleteProvider()` on `session_start`. It wraps pi's built-in provider and handles `$...` tokens at prompt start or after whitespace, while delegating all other contexts to the built-in provider.
 
-### Editor Patch
+### Native Editor Trigger
 
-Pi's stock editor auto-triggers completions for `/`, `@`, and `#`, but not `$`. The extension patches `Editor.prototype` to trigger autocomplete when typing `$` or skill-name characters while in a `$...` token. The patch is versioned with a global symbol so `/reload` can upgrade it safely.
+The provider declares `triggerCharacters: ["$"]`, supported by pi 0.79.1 and newer. Do not patch `Editor.prototype`: npm-installed peer dependencies can create a different TUI module instance from the editor pi is actually using.
 
 ### Space Behavior
 
-When autocomplete is open on `$...`, Space has special handling:
-
-- exact skill match: replace `$name` with `/skill:name `
-- no exact match: cancel autocomplete first, then let the editor insert a normal space
-
-This prevents non-exact `$...<space>` from falling through to pi's file picker.
+When autocomplete is open on `$...`, Space inserts normally. The provider recognizes the terminated dollar token and returns no suggestions so pi closes autocomplete instead of falling through to its file picker. The submit-time input fallback then expands `$name arguments` to `/skill:name arguments`.
 
 ## Verification
 
@@ -54,7 +49,7 @@ This prevents non-exact `$...<space>` from falling through to pi's file picker.
 | Tests/build | `npm test` passes (runs build + Node tests) |
 | Package contents | `npm pack --dry-run` includes `dist/`, `README.md`, `LICENSE`, `CHANGELOG.md` |
 | Pi install | `pi install .` loads extension resources without errors |
-| Interactive behavior | In pi: `$` opens skills, `$check<space>` accepts exact match, `$chec<space>` closes picker |
+| Interactive behavior | In pi: `$` opens skills, `$check<tab>` accepts a match, `$check<space>` closes the picker and expands on submit |
 
 ## Git Discipline
 

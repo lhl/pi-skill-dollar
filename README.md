@@ -10,13 +10,13 @@ It lets you type `$` anywhere a new token can start and pick from the same skill
 - `$shi` filters skills as you type
 - `Tab` or `Enter` selects the highlighted skill
 - `Escape` cancels the picker
-- `Space` exits the picker normally unless the typed token is an exact skill match
-- `$check ` with an exact skill match rewrites to `/skill:check ` so you can keep typing arguments
+- `Space` closes the picker without falling through to file suggestions
+- `$check arguments` expands to `/skill:check arguments` when submitted
 - `\$literal` submits as literal `$literal`
 
 ## Requirements
 
-- pi 0.73.0 or newer
+- pi 0.79.1 or newer (native extension autocomplete triggers)
 - Node.js 20.6 or newer when installing from npm/GitHub
 - Skill commands enabled in pi (`enableSkillCommands`, enabled by default in recent pi releases)
 
@@ -62,12 +62,20 @@ Filter by typing:
 $shisa
 ```
 
-When there is an exact skill match, pressing Space accepts it and leaves a trailing space for arguments:
+Press `Tab` to accept a match and leave a trailing space for arguments:
 
 ```text
-$shisa-kb<space>
+$shisa-kb<tab>
 # becomes
 /skill:shisa-kb 
+```
+
+Alternatively, press `Space` to close the picker and keep typing with the short form. It expands when submitted:
+
+```text
+$shisa-kb inspect the KB workflow
+# submitted as
+/skill:shisa-kb inspect the KB workflow
 ```
 
 Inline token-boundary usage also works:
@@ -98,8 +106,8 @@ Examples:
 |---|---|
 | `$` | Opens skill picker |
 | `$check` | Filters to matching skills |
-| `$check<space>` | Exact match: rewrites to `/skill:check ` |
-| `$chec<space>` | Not exact: inserts a normal space and closes picker |
+| `$check<tab>` | Accepts match and rewrites to `/skill:check ` |
+| `$check<space>` | Inserts a normal space and closes picker; expands on submit |
 | `foo $check` | Opens inline picker |
 | `foo$check` | No special handling |
 | `\$check` | Literal `$check` |

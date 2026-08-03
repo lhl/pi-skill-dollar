@@ -18,8 +18,8 @@ Steps to publish a new version of `pi-skill-dollar`.
 - [ ] `pi install https://github.com/lhl/pi-skill-dollar` loads extension resources without errors
 - [ ] After install/reload in interactive pi, `$` at prompt start opens the skill picker
 - [ ] `$shisa-kb` filters the skill picker
-- [ ] `$shisa-kb<space>` rewrites to `/skill:shisa-kb ` when the skill exists
-- [ ] `$shisa<space>` cancels the picker without falling through to file suggestions when no exact skill exists
+- [ ] `$shisa-kb<tab>` rewrites to `/skill:shisa-kb `
+- [ ] `$shisa-kb<space>` closes the picker without falling through to file suggestions, and expands on submit
 - [ ] `\$shisa-kb` submits as literal `$shisa-kb`
 
 ## Review

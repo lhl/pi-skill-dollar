@@ -1,7 +1,6 @@
-import { Editor, fuzzyFilter } from "@mariozechner/pi-tui";
+import { fuzzyFilter } from "@earendil-works/pi-tui";
 const DIRECT_DOLLAR_SKILL_RE = /^\$([a-z0-9][a-z0-9-]{0,63})(?:\s+(.*))?\s*$/;
-const PATCH_VERSION_SYMBOL = Symbol.for("pi-skill-dollar.editor-patch-version");
-const PATCH_VERSION = 3;
+const TERMINATED_DOLLAR_TOKEN_RE = /(^|[ \t])\$[a-z0-9-]*[ \t]$/;
 /**
  * Extract a `$skill-fragment` token immediately before the cursor.
  *
@@ -55,11 +54,16 @@ export function buildSkillCompletion(lines, cursorLine, cursorCol, item, prefix)
 }
 function createDollarSkillProvider(pi, current) {
     return {
+        triggerCharacters: ["$"],
         async getSuggestions(lines, cursorLine, cursorCol, options) {
             const line = lines[cursorLine] ?? "";
             const beforeCursor = line.slice(0, cursorCol);
             const token = extractDollarToken(beforeCursor);
             if (!token) {
+                // Space ends `$...` autocomplete. Returning null here closes the skill
+                // picker instead of delegating an empty prefix to pi's file picker.
+                if (TERMINATED_DOLLAR_TOKEN_RE.test(beforeCursor))
+                    return null;
                 return current.getSuggestions(lines, cursorLine, cursorCol, options);
             }
             const skills = pi.getCommands().filter((c) => c.source === "skill");
@@ -75,7 +79,7 @@ function createDollarSkillProvider(pi, current) {
             };
         },
         applyCompletion(lines, cursorLine, cursorCol, item, prefix) {
-            if (prefix.startsWith("$") || prefix.startsWith("/")) {
+            if (item.value.startsWith("skill:") && (prefix.startsWith("$") || prefix.startsWith("/"))) {
                 return buildSkillCompletion(lines, cursorLine, cursorCol, item, prefix);
             }
             return current.applyCompletion(lines, cursorLine, cursorCol, item, prefix);
@@ -89,88 +93,7 @@ function createDollarSkillProvider(pi, current) {
         },
     };
 }
-function getEditorLinesAndCursor(editor) {
-    const lines = editor.getLines?.() ?? editor.getText?.().split("\n") ?? [""];
-    const cursor = editor.getCursor?.() ?? {
-        line: lines.length - 1,
-        col: lines[lines.length - 1]?.length ?? 0,
-    };
-    return { lines, cursor };
-}
-function maybeTriggerDollarAutocomplete(editor) {
-    const candidate = editor;
-    if (!candidate.tryTriggerAutocomplete || candidate.isShowingAutocomplete?.())
-        return;
-    const { lines, cursor } = getEditorLinesAndCursor(candidate);
-    const line = lines[cursor.line] ?? "";
-    const beforeCursor = line.slice(0, cursor.col);
-    if (extractDollarToken(beforeCursor)) {
-        candidate.tryTriggerAutocomplete();
-    }
-}
-function findExactSkillItem(editor, query) {
-    const selected = editor.autocompleteList?.getSelectedItem?.();
-    if (selected && skillDisplayName(selected.value) === query)
-        return selected;
-    const exact = editor.autocompleteList?.filteredItems?.find((item) => skillDisplayName(item.value) === query);
-    return exact ?? null;
-}
-function handleDollarAutocompleteSpace(editor) {
-    const candidate = editor;
-    if (!candidate.autocompleteState || !candidate.autocompleteList || !candidate.autocompleteProvider)
-        return false;
-    const { lines, cursor } = getEditorLinesAndCursor(candidate);
-    const line = lines[cursor.line] ?? "";
-    const beforeCursor = line.slice(0, cursor.col);
-    const token = extractDollarToken(beforeCursor);
-    if (!token)
-        return false;
-    const item = token.query ? findExactSkillItem(candidate, token.query) : null;
-    if (!item) {
-        // In `$...` autocomplete, Space without an exact skill should simply leave
-        // autocomplete mode. Cancel first so the built-in editor does not re-query
-        // and fall through to file suggestions after inserting the space.
-        candidate.cancelAutocomplete?.();
-        return false;
-    }
-    candidate.pushUndoSnapshot?.();
-    candidate.lastAction = null;
-    const result = candidate.autocompleteProvider.applyCompletion(lines, cursor.line, cursor.col, item, token.completionPrefix);
-    if (candidate.state) {
-        candidate.state.lines = result.lines;
-        candidate.state.cursorLine = result.cursorLine;
-    }
-    candidate.setCursorCol?.(result.cursorCol);
-    candidate.cancelAutocomplete?.();
-    candidate.onChange?.(candidate.getText?.() ?? result.lines.join("\n"));
-    return true;
-}
-function patchEditorDollarTrigger() {
-    const proto = Editor.prototype;
-    if (proto[PATCH_VERSION_SYMBOL] === PATCH_VERSION)
-        return;
-    if (typeof proto.handleInput === "function") {
-        const originalHandleInput = proto.handleInput;
-        proto.handleInput = function patchedHandleInput(data) {
-            if (data === " " && handleDollarAutocompleteSpace(this)) {
-                return;
-            }
-            originalHandleInput.call(this, data);
-        };
-    }
-    if (typeof proto.insertCharacter === "function") {
-        const originalInsertCharacter = proto.insertCharacter;
-        proto.insertCharacter = function patchedInsertCharacter(char, skipUndoCoalescing) {
-            originalInsertCharacter.call(this, char, skipUndoCoalescing);
-            if (char === "$" || /^[a-zA-Z0-9_-]$/.test(char)) {
-                maybeTriggerDollarAutocomplete(this);
-            }
-        };
-    }
-    proto[PATCH_VERSION_SYMBOL] = PATCH_VERSION;
-}
 export default function skillDollarExtension(pi) {
-    patchEditorDollarTrigger();
     pi.on("session_start", async (_event, ctx) => {
         ctx.ui.addAutocompleteProvider((current) => createDollarSkillProvider(pi, current));
     });
