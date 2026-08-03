@@ -5,6 +5,7 @@ Steps to publish a new version of `pi-skill-dollar`.
 ## Before You Start
 
 - [ ] Decide on version bump (patch/minor/major)
+- [ ] Confirm the target version is unused in both `npm view pi-skill-dollar versions` and `git tag --list "vX.Y.Z"`
 - [ ] Make sure all changes are committed on `main`
 - [ ] Make sure `git status -sb` is clean before the release bump
 - [ ] Check that the previous version has a git tag and GitHub Release
