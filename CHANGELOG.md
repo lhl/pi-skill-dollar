@@ -8,6 +8,7 @@ All notable changes to `pi-skill-dollar` will be documented here.
 - Close skill autocomplete cleanly on Space without falling through to file suggestions; dollar shorthand now expands on submit.
 - Delegate unrelated slash-command completions to pi's built-in provider.
 - Raise development dependencies to pi 0.83.0 and synchronize generated `dist/` imports with the current package scope.
+- Add token-free npm trusted publishing through GitHub Actions OIDC with automatic provenance.
 
 ## [0.1.0] - 2026-05-07
 

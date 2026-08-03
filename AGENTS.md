@@ -25,7 +25,8 @@ Pi extension package that adds `$` autocomplete for Agent Skills. The extension 
 | `dist/` | Built package consumed by direct pi GitHub installs |
 | `README.md` | User-facing install, usage, and behavior docs |
 | `CHANGELOG.md` | Versioned release notes |
-| `docs/PUBLISH.md` | Release/publish checklist |
+| `docs/PUBLISH.md` | Release/publish checklist and npm trusted-publisher setup |
+| `.github/workflows/publish.yml` | Tag-triggered npm OIDC publishing workflow |
 
 ## Architecture
 
@@ -50,6 +51,8 @@ When autocomplete is open on `$...`, Space inserts normally. The provider recogn
 | Package contents | `npm pack --dry-run` includes `dist/`, `README.md`, `LICENSE`, `CHANGELOG.md` |
 | Pi install | `pi install .` loads extension resources without errors |
 | Interactive behavior | In pi: `$` opens skills, `$check<tab>` accepts a match, `$check<space>` closes the picker and expands on submit |
+| Release dry-run | `npm publish --dry-run` reports the intended package/version and files |
+| OIDC publish | Pushing `vX.Y.Z` runs `.github/workflows/publish.yml`; npm Trusted Publisher must match `lhl/pi-skill-dollar` and `publish.yml` |
 
 ## Git Discipline
 
