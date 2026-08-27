@@ -2,12 +2,12 @@
 
 All notable changes to `pi-skill-dollar` will be documented here.
 
-## [0.2.0] - 2026-08-03
+## [0.2.0] - 2026-08-27
 
 - Fix `$` autocomplete on pi 0.79.1 and newer by declaring `triggerCharacters: ["$"]` on the provider instead of patching `Editor.prototype`.
 - Close skill autocomplete cleanly on Space without falling through to file suggestions; dollar shorthand now expands on submit.
 - Delegate unrelated slash-command completions to pi's built-in provider.
-- Raise development dependencies to pi 0.83.0 and synchronize generated `dist/` imports with the current package scope.
+- Raise development dependencies to pi 0.84.3 and synchronize generated `dist/` imports with the current package scope.
 - Add token-free npm trusted publishing through GitHub Actions OIDC with automatic provenance.
 
 ## [0.1.0] - 2026-05-07

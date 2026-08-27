@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { Editor } from "@earendil-works/pi-tui";
 import skillDollarExtension, { buildSkillCompletion, extractDollarToken, skillDisplayName } from "../dist/extension.js";
 
 const shisaSkill = {
@@ -69,6 +70,29 @@ async function registerDollarProvider(commands = [shisaSkill]) {
   };
 }
 
+function createEditor() {
+  const plain = (text) => text;
+  return new Editor(
+    { terminal: { rows: 24 }, requestRender() {} },
+    {
+      borderColor: plain,
+      selectList: {
+        selectedPrefix: plain,
+        selectedText: plain,
+        description: plain,
+        scrollInfo: plain,
+        noMatch: plain,
+      },
+    },
+  );
+}
+
+async function flushAutocomplete() {
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  await Promise.resolve();
+  await new Promise((resolve) => setImmediate(resolve));
+}
+
 test("extractDollarToken detects prompt-start dollar tokens", () => {
   assert.deepEqual(extractDollarToken("$"), {
     query: "",
@@ -110,6 +134,19 @@ test("skillDisplayName removes the skill command prefix", () => {
 test("provider declares the native dollar autocomplete trigger", async () => {
   const { provider } = await registerDollarProvider();
   assert.deepEqual(provider.triggerCharacters, ["$"]);
+});
+
+test("typing a dollar skill fragment opens and filters the editor picker", async () => {
+  const { provider } = await registerDollarProvider();
+  const editor = createEditor();
+  editor.setAutocompleteProvider(provider);
+
+  for (const character of "$shi") editor.handleInput(character);
+  assert.equal(editor.isShowingAutocomplete(), false);
+  await flushAutocomplete();
+
+  assert.equal(editor.getText(), "$shi");
+  assert.equal(editor.isShowingAutocomplete(), true);
 });
 
 test("provider returns installed skills for a dollar token", async () => {
