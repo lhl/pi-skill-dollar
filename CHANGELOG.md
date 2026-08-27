@@ -2,7 +2,7 @@
 
 All notable changes to `pi-skill-dollar` will be documented here.
 
-## Unreleased
+## [0.1.2] - 2026-08-27
 
 - Declare `$` through Pi's public `triggerCharacters` API so typing a skill fragment opens and refreshes the picker without pressing Tab.
 - Retain the versioned editor patch as a fallback for Pi versions before 0.79.1.
