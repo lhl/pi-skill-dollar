@@ -35,7 +35,7 @@ The extension registers `ctx.ui.addAutocompleteProvider()` on `session_start`. I
 
 ### Editor Patch
 
-Pi's stock editor auto-triggers completions for `/`, `@`, and `#`, but not `$`. The extension patches `Editor.prototype` to trigger autocomplete when typing `$` or skill-name characters while in a `$...` token. The patch is versioned with a global symbol so `/reload` can upgrade it safely.
+Pi 0.79.1 and newer read the provider's `triggerCharacters: ["$"]` declaration and open or refresh autocomplete at token boundaries. The extension also patches `Editor.prototype` for older supported Pi versions. The fallback patch is versioned with a global symbol so `/reload` can upgrade it safely.
 
 ### Space Behavior
 

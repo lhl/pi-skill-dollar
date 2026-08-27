@@ -79,8 +79,10 @@ export function buildSkillCompletion(
   };
 }
 
-function createDollarSkillProvider(pi: ExtensionAPI, current: AutocompleteProvider): AutocompleteProvider {
+export function createDollarSkillProvider(pi: ExtensionAPI, current: AutocompleteProvider): AutocompleteProvider {
   return {
+    triggerCharacters: ["$"],
+
     async getSuggestions(lines, cursorLine, cursorCol, options): Promise<AutocompleteSuggestions | null> {
       const line = lines[cursorLine] ?? "";
       const beforeCursor = line.slice(0, cursorCol);

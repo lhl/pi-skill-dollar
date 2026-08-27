@@ -90,7 +90,7 @@ Escaping disables the shortcut:
 
 ## Behavior Notes
 
-`$` only triggers at a token boundary: prompt start or after a space/tab. It does not trigger inside ordinary words.
+`$` only triggers at a token boundary: prompt start or after a space/tab. It does not trigger inside ordinary words. Pi 0.79.1 and newer use the autocomplete provider's native `$` trigger; the extension retains an editor fallback for older supported Pi versions.
 
 Examples:
 

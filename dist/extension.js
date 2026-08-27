@@ -1,4 +1,4 @@
-import { Editor, fuzzyFilter } from "@mariozechner/pi-tui";
+import { Editor, fuzzyFilter } from "@earendil-works/pi-tui";
 const DIRECT_DOLLAR_SKILL_RE = /^\$([a-z0-9][a-z0-9-]{0,63})(?:\s+(.*))?\s*$/;
 const PATCH_VERSION_SYMBOL = Symbol.for("pi-skill-dollar.editor-patch-version");
 const PATCH_VERSION = 3;
@@ -53,8 +53,9 @@ export function buildSkillCompletion(lines, cursorLine, cursorCol, item, prefix)
         cursorCol: beforePrefix.length + replacement.length,
     };
 }
-function createDollarSkillProvider(pi, current) {
+export function createDollarSkillProvider(pi, current) {
     return {
+        triggerCharacters: ["$"],
         async getSuggestions(lines, cursorLine, cursorCol, options) {
             const line = lines[cursorLine] ?? "";
             const beforeCursor = line.slice(0, cursorCol);
