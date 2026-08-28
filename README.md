@@ -17,7 +17,7 @@ It lets you type `$` anywhere a new token can start and pick from the same skill
 ## Requirements
 
 - pi 0.79.1 or newer (native extension autocomplete triggers)
-- Node.js 20.6 or newer when installing from npm/GitHub
+- Node.js 22.19 or newer when installing from npm/GitHub
 - Skill commands enabled in pi (`enableSkillCommands`, enabled by default in recent pi releases)
 
 ## Install

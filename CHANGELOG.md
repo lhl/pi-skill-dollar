@@ -2,6 +2,11 @@
 
 All notable changes to `pi-skill-dollar` will be documented here.
 
+## [0.2.1] - 2026-08-28
+
+- Require Node.js 22.19 or newer, matching the runtime requirement of supported pi releases.
+- Publish the native `$` autocomplete implementation from v0.2.0 to npm.
+
 ## [0.2.0] - 2026-08-27
 
 - Fix `$` autocomplete on pi 0.79.1 and newer by declaring `triggerCharacters: ["$"]` on the provider instead of patching `Editor.prototype`.
