@@ -2,26 +2,72 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { Editor } from "@earendil-works/pi-tui";
-import {
-  buildSkillCompletion,
-  createDollarSkillProvider,
-  extractDollarToken,
-  skillDisplayName,
-} from "../dist/extension.js";
+import skillDollarExtension, { buildSkillCompletion, extractDollarToken, skillDisplayName } from "../dist/extension.js";
 
-const skills = [
-  { name: "skill:jouzu-core", description: "Core workflow", source: "skill" },
-  { name: "skill:source-check", description: "Check sources", source: "skill" },
-];
+const shisaSkill = {
+  name: "skill:shisa-kb",
+  description: "Shisa Outline knowledge base workflow",
+  source: "skill",
+  sourceInfo: {
+    path: "/skills/shisa-kb/SKILL.md",
+    source: "local",
+    scope: "user",
+    origin: "top-level",
+  },
+};
 
-function createProvider() {
-  return createDollarSkillProvider(
-    { getCommands: () => skills },
+async function registerDollarProvider(commands = [shisaSkill]) {
+  const handlers = new Map();
+  let providerFactory;
+  const pi = {
+    getCommands: () => commands,
+    on(event, handler) {
+      handlers.set(event, handler);
+    },
+  };
+
+  skillDollarExtension(pi);
+  const sessionStart = handlers.get("session_start");
+  assert.equal(typeof sessionStart, "function");
+  await sessionStart(
+    { reason: "startup" },
     {
-      getSuggestions: async () => null,
-      applyCompletion: (lines, cursorLine, cursorCol) => ({ lines, cursorLine, cursorCol }),
+      ui: {
+        addAutocompleteProvider(factory) {
+          providerFactory = factory;
+        },
+      },
     },
   );
+  assert.equal(typeof providerFactory, "function");
+
+  let delegatedSuggestionCalls = 0;
+  let delegatedApplyCalls = 0;
+  const delegatedSuggestions = {
+    items: [{ value: "README.md", label: "README.md" }],
+    prefix: "",
+  };
+  const current = {
+    async getSuggestions() {
+      delegatedSuggestionCalls += 1;
+      return delegatedSuggestions;
+    },
+    applyCompletion(lines, cursorLine, cursorCol) {
+      delegatedApplyCalls += 1;
+      return { lines, cursorLine, cursorCol };
+    },
+    shouldTriggerFileCompletion() {
+      return true;
+    },
+  };
+
+  return {
+    provider: providerFactory(current),
+    inputHandler: handlers.get("input"),
+    delegatedSuggestions,
+    getDelegatedApplyCalls: () => delegatedApplyCalls,
+    getDelegatedSuggestionCalls: () => delegatedSuggestionCalls,
+  };
 }
 
 function createEditor() {
@@ -85,24 +131,75 @@ test("skillDisplayName removes the skill command prefix", () => {
   assert.equal(skillDisplayName("other"), "other");
 });
 
-test("provider declares the native dollar trigger and filters skill commands", async () => {
-  const provider = createProvider();
+test("provider declares the native dollar autocomplete trigger", async () => {
+  const { provider } = await registerDollarProvider();
   assert.deepEqual(provider.triggerCharacters, ["$"]);
-  const suggestions = await provider.getSuggestions(["$jou"], 0, 4, {});
-  assert.deepEqual(suggestions, {
-    items: [{ value: "skill:jouzu-core", label: "$jouzu-core", description: "Core workflow" }],
-    prefix: "/jou",
-  });
 });
 
-test("typing a dollar skill fragment opens the native editor picker", async () => {
+test("typing a dollar skill fragment opens and filters the editor picker", async () => {
+  const { provider } = await registerDollarProvider();
   const editor = createEditor();
-  editor.setAutocompleteProvider(createProvider());
-  for (const char of "$jou") editor.handleInput(char);
+  editor.setAutocompleteProvider(provider);
+
+  for (const character of "$shi") editor.handleInput(character);
   assert.equal(editor.isShowingAutocomplete(), false);
   await flushAutocomplete();
-  assert.equal(editor.getText(), "$jou");
+
+  assert.equal(editor.getText(), "$shi");
   assert.equal(editor.isShowingAutocomplete(), true);
+});
+
+test("provider returns installed skills for a dollar token", async () => {
+  const { provider, getDelegatedSuggestionCalls } = await registerDollarProvider();
+  const result = await provider.getSuggestions(["$shisa"], 0, 6, { signal: new AbortController().signal });
+
+  assert.deepEqual(result, {
+    items: [
+      {
+        value: "skill:shisa-kb",
+        label: "$shisa-kb",
+        description: "Shisa Outline knowledge base workflow",
+      },
+    ],
+    prefix: "/shisa",
+  });
+  assert.equal(getDelegatedSuggestionCalls(), 0);
+});
+
+test("provider closes dollar autocomplete after Space instead of opening files", async () => {
+  const { provider, getDelegatedSuggestionCalls } = await registerDollarProvider();
+  const text = "$shisa-kb ";
+  const result = await provider.getSuggestions([text], 0, text.length, { signal: new AbortController().signal });
+
+  assert.equal(result, null);
+  assert.equal(getDelegatedSuggestionCalls(), 0);
+});
+
+test("provider delegates unrelated suggestions and completions", async () => {
+  const { provider, delegatedSuggestions, getDelegatedApplyCalls, getDelegatedSuggestionCalls } =
+    await registerDollarProvider();
+  const suggestions = await provider.getSuggestions(["ordinary"], 0, 8, {
+    signal: new AbortController().signal,
+  });
+  assert.equal(suggestions, delegatedSuggestions);
+  assert.equal(getDelegatedSuggestionCalls(), 1);
+
+  const completion = provider.applyCompletion(["/model"], 0, 6, { value: "model", label: "model" }, "/model");
+  assert.deepEqual(completion, { lines: ["/model"], cursorLine: 0, cursorCol: 6 });
+  assert.equal(getDelegatedApplyCalls(), 1);
+});
+
+test("submit fallback expands dollar shorthand with arguments", async () => {
+  const { inputHandler } = await registerDollarProvider();
+  assert.equal(typeof inputHandler, "function");
+  assert.deepEqual(
+    await inputHandler({ source: "interactive", text: "$shisa-kb inspect the KB" }),
+    { action: "transform", text: "/skill:shisa-kb inspect the KB" },
+  );
+  assert.deepEqual(await inputHandler({ source: "interactive", text: "\\$shisa-kb" }), {
+    action: "transform",
+    text: "$shisa-kb",
+  });
 });
 
 test("buildSkillCompletion replaces prompt-start dollar token with slash skill command", () => {
